@@ -59,6 +59,21 @@ body {
   animation: slideUpFade 0.3s cubic-bezier(0.16, 1, 0.3, 1)forwards;
 }
 
+@keyframes slideRightSidebar{
+  from{
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to{
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-sidebar{
+  animation: slideRightSidebar .5s forwards
+}
+
 @keyframes message-pop {
   0% {
     opacity: 0;

@@ -7,6 +7,7 @@ import "./globals.css";
 import SideChatWindow from "../components/SideChatWindow";
 import Markdown from "../components/ReactMarkdown";
 import { Messages } from "@anthropic-ai/sdk/resources.js";
+import Sidebar from "../components/Sidebar";
 
 
 
@@ -166,8 +167,8 @@ export default function Home() {
     <div className="flex h-dvh flex-col bg-zinc-900 text-zinc-100">
       <header className="flex items-center gap-2 border-b border-orange-500/30 px-4 py-3 sm:px-6 sm:py-4 shadow-[0_1px_20px_rgba(249,115,22,0.25)]">
         <button type="button"
-        className="cursor-pointer"
-        onClick={() => setIsSidebarOpen(!isSidebarOpen)}>
+          className="cursor-pointer"
+          onClick={() => setIsSidebarOpen(!isSidebarOpen)}>
           <PanelLeft size={20} />
         </button>
         <Flame size={22} className="text-orange-500" fill="currentColor" />
@@ -281,6 +282,17 @@ export default function Home() {
             messageIndex={mainMessageIndex}
           />
         )
+        }
+        {
+          isSidebarOpen && (
+            <Sidebar
+              chats={chats}
+              activeChatId={activeChatId}
+              onSelectChat={(id) => { setActiveChatId(id); setSideChatOpen(false) }}
+              onNewChat={() => { setActiveChatId(null), setIsSidebarOpen(false) }}
+              
+            />
+          )
         }
       </div>
     </div>
