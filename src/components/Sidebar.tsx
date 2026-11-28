@@ -24,6 +24,7 @@ export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, 
                 <button
                     className="flex items-center justify-start gap-2 cursor-pointer rounded-lg  px-3 py-2 mx-3 text-zinc-300 hover:text-zinc-100 hover:bg-zinc-800 transition-colors"
                     onClick={onNewChat}
+
                 >
                     <SquarePen size={14} />
                     New Chat
@@ -34,6 +35,7 @@ export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, 
                             key={chat.id}
                         >
                             <button className="flex items-center gap-1 rounded-lg text-zinc-200 transition-colors cursor-pointer"
+                                onClick={() => onSelectChat(chat.id)}
                             >
                                 {chat.title}
                             </button>
