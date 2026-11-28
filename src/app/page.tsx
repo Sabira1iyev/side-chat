@@ -30,6 +30,7 @@ export default function Home() {
   const [chats, setChats] = useState<Chat[]>([]);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarClosing, setIsSidebarClosing] = useState(false);
 
   const activeChat = chats.find((chat) => chat.id === activeChatId);
   const messages = activeChat?.messages ?? [];
@@ -168,7 +169,10 @@ export default function Home() {
       <header className="flex items-center gap-2 border-b border-orange-500/30 px-4 py-3 sm:px-6 sm:py-4 shadow-[0_1px_20px_rgba(249,115,22,0.25)]">
         <button type="button"
           className="cursor-pointer"
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}>
+          onClick={() => {
+            if (!isSidebarOpen) setIsSidebarOpen(true);
+            else setIsSidebarClosing(!isSidebarClosing);
+          }}>
           <PanelLeft size={20} />
         </button>
         <Flame size={22} className="text-orange-500" fill="currentColor" />
@@ -286,6 +290,8 @@ export default function Home() {
         {
           isSidebarOpen && (
             <Sidebar
+              isClosing={isSidebarClosing}
+              onClosed={() => { setIsSidebarOpen(false); setIsSidebarClosing(false); }}
               chats={chats}
               activeChatId={activeChatId}
               onSelectChat={(id) => { setActiveChatId(id); setSideChatOpen(false) }}

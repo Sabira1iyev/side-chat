@@ -62,7 +62,7 @@ body {
 @keyframes slideRightSidebar{
   from{
     opacity: 0;
-    transform: translateX(100%);
+    transform: translateX(-100%);
   }
   to{
     opacity: 1;
@@ -72,6 +72,21 @@ body {
 
 .animate-sidebar{
   animation: slideRightSidebar .5s forwards
+}
+
+@keyframes slideOutSidebar{
+  from{
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to{
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+
+.animate-sidebar-out{
+  animation: slideOutSidebar .5s forwards
 }
 
 @keyframes message-pop {
