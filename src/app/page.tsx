@@ -234,7 +234,7 @@ export default function Home() {
               handleSendMessage();
             }}
           >
-            <div className={`mx-auto flex max-w-2xl gap-2 rounded-3xl border border-zinc-700 bg-zinc-800 p-2 ${userInput.length === 0 ? "items-center" : "items-end"
+            <div className={`mx-auto flex max-w-2xl gap-2 rounded-3xl bg-zinc-800 p-2 ${userInput.length === 0 ? "items-center" : "items-end"
               }`}>
               <textarea
                 onKeyDown={(e) => {
