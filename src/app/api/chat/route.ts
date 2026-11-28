@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     const reply = response.content
       .filter((b) => b.type === "text")
       .map((b) => b.text)
-      .join();
+      .join("");
 
     return NextResponse.json({
       reply,

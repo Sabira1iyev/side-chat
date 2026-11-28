@@ -97,7 +97,7 @@ export default function SideChatWindow({ onClose, sideSelectedText, mainMessages
 
     return (
 
-        <aside className="animate-modal fixed inset-x-3 bottom-4 top-24 z-40 flex flex-col overflow-hidden rounded-3xl border border-orange-500/20 bg-zinc-900/80 md:relative md:inset-auto md:z-auto md:mr-4 md:h-[80vh] md:w-[26rem] md:shrink-0 md:self-center md:rounded-[28px] md:bg-zinc-900/70 lg:w-200 shadow-[0_20px_60px_rgba(0,0,0,0.5)] ring-1 ring-black/20 backdrop-blur-2xl backdrop-saturate-150">
+        <aside className="animate-modal fixed inset-x-3 bottom-4 top-24 z-40 flex flex-col overflow-hidden rounded-3xl border border-orange-500/20 bg-zinc-900/80 md:relative md:inset-auto md:z-auto md:mr-4 md:h-[80vh] md:w-104 md:shrink-0 md:self-center md:rounded-[28px] md:bg-zinc-900/70 lg:w-200 shadow-[0_20px_60px_rgba(0,0,0,0.5)] ring-1 ring-black/20 backdrop-blur-2xl backdrop-saturate-150">
             <div className="flex-1 overflow-y-auto w-full px-2 pt-14 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                 {
                     sideChatMessages.map((msg, index) => (

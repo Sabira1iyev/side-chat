@@ -6,7 +6,6 @@ import { Flame, Send, Square, PanelLeft } from "lucide-react";
 import "./globals.css";
 import SideChatWindow from "../components/SideChatWindow";
 import Markdown from "../components/ReactMarkdown";
-import { Messages } from "@anthropic-ai/sdk/resources.js";
 import Sidebar from "../components/Sidebar";
 
 
@@ -47,7 +46,7 @@ export default function Home() {
   }
 
   const handleSendMessage = async () => {
-    if (!userInput) return;
+    if (!userInput || isThinking) return;
 
     let chatId = activeChatId;
     if (!chatId) {
@@ -295,8 +294,8 @@ export default function Home() {
               chats={chats}
               activeChatId={activeChatId}
               onSelectChat={(id) => { setActiveChatId(id); setSideChatOpen(false) }}
-              onNewChat={() => { setActiveChatId(null), setIsSidebarOpen(false) }}
-              
+              onNewChat={() => { setActiveChatId(null); setSideChatOpen(false) }}
+
             />
           )
         }

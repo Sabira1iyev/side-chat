@@ -31,7 +31,7 @@ export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, 
                 </button>
                 <div className="flex flex-col gap-0.5 px-3 py-3">
                     {chats.map((chat) => (
-                        <div className="group flex items-center justify-between gap-1 px-3 py-2 rounded-lg mb-0.5 hover:bg-zinc-800 transition-colors cursor-pointer "
+                        <div className={`group flex items-center justify-between gap-1 px-3 py-2 rounded-lg mb-0.5 hover:bg-zinc-800 ${chat.id === activeChatId ? "bg-zinc-800" : ""} transition-colors cursor-pointer `}
                             key={chat.id}
                         >
                             <button className="flex items-center gap-1 rounded-lg text-zinc-200 transition-colors cursor-pointer"
