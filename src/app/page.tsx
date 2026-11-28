@@ -53,7 +53,7 @@ export default function Home() {
       chatId = crypto.randomUUID();
       const newChat: Chat = {
         id: chatId,
-        title: userInput.slice(0, 40),
+        title: userInput.slice(0, 20),
         createdAt: Date.now(),
         messages: [],
         threads: [],
