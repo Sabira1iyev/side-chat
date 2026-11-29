@@ -1,6 +1,6 @@
 "use client"
 
-import { Chat } from "../types/type"
+import { Chat, Thread } from "../types/type"
 import { SquarePen, X, EllipsisVertical } from "lucide-react"
 
 
@@ -12,9 +12,10 @@ interface SideBarProps {
     onNewChat: () => void;
     isClosing: boolean;
     onClosed: () => void;
+    onSelectThread: (chatId: string, thread: Thread) => void;
 }
 
-export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, isClosing, onClosed }: SideBarProps) {
+export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, isClosing, onClosed, onSelectThread }: SideBarProps) {
     return (
         <aside
             onAnimationEnd={() => { if (isClosing) onClosed() }}
@@ -31,17 +32,34 @@ export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, 
                 </button>
                 <div className="flex flex-col gap-0.5 px-3 py-3">
                     {chats.map((chat) => (
-                        <div className={`group flex items-center justify-between gap-1 px-3 py-2 rounded-lg mb-0.5 hover:bg-zinc-800 ${chat.id === activeChatId ? "bg-zinc-800" : ""} transition-colors cursor-pointer `}
-                            key={chat.id}
-                        >
-                            <button className="flex items-center gap-1 rounded-lg text-[15px] text-zinc-200 transition-colors cursor-pointer"
-                                onClick={() => onSelectChat(chat.id)}
+                        <div>
+                            <div className={`group flex items-center justify-between gap-1 px-3 py-2 rounded-lg mb-0.5 hover:bg-zinc-800 ${chat.id === activeChatId ? "bg-zinc-800" : ""} transition-colors cursor-pointer `}
+                                key={chat.id}
                             >
-                                {chat.title}
-                            </button>
-                            <button className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer">
-                                <EllipsisVertical size={20} />
-                            </button>
+                                <button className="flex items-center gap-1 rounded-lg text-[15px] text-zinc-200 transition-colors cursor-pointer"
+                                    onClick={() => onSelectChat(chat.id)}
+                                >
+                                    {chat.title}
+                                </button>
+                                <button className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer">
+                                    <EllipsisVertical size={20} />
+                                </button>
+                            </div>
+                            {chat.threads.length > 0 && (
+                                <div className="ml-5 mb-1 flex flex-col border-l border-zinc-700 pl-2">
+                                    {chat.threads.map((thread) => (
+                                        <button
+                                            key={thread.id}
+                                            title={thread.branch?.selectedText}
+                                            onClick={() => onSelectThread(chat.id, thread)}
+                                            className="truncate rounded-lg px-2 py-1 text-left text-xs text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 cursor-pointer"
+                                        >
+                                            ↳ {thread.branch?.selectedText}
+
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
                         </div>
                     ))}
                 </div>

@@ -351,6 +351,13 @@ export default function Home() {
               activeChatId={activeChatId}
               onSelectChat={(id) => { setActiveChatId(id); setSideChatOpen(false) }}
               onNewChat={() => { setActiveChatId(null); setSideChatOpen(false) }}
+              onSelectThread={(chatId, thread) => {
+                if (!thread.branch) return;
+                setActiveChatId(chatId);
+                setActiveThreadId(thread.id);
+                SideSetSelectedText(thread.branch.selectedText);
+                setMainMessageIndex(thread.branch.messageIndex);
+              }}
 
             />
           )

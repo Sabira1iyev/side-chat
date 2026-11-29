@@ -18,7 +18,7 @@ interface SideChatWindowProp {
 
 export default function SideChatWindow({ onClose, sideSelectedText, mainMessages, messageIndex, messages, onUpdateMessages }: SideChatWindowProp) {
 
-    const [sideChatUserInput, setSideChatUserInput] = useState(sideSelectedText);
+    const [sideChatUserInput, setSideChatUserInput] = useState(messages.length === 0 ? sideSelectedText : "");
     const [isSideAssistantThinking, setIsSideAssistantThinking] = useState(false);
     const messageRef = useRef<HTMLDivElement>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
