@@ -11,19 +11,20 @@ interface SideChatWindowProp {
     sideSelectedText: string;
     mainMessages: Message[];
     messageIndex: number;
+    messages: Message[];
+    onUpdateMessages: (messages: Message[]) => void;
 }
 
 
-export default function SideChatWindow({ onClose, sideSelectedText, mainMessages, messageIndex }: SideChatWindowProp) {
+export default function SideChatWindow({ onClose, sideSelectedText, mainMessages, messageIndex, messages, onUpdateMessages }: SideChatWindowProp) {
 
-    const [sideChatMessages, setSideChateMessages] = useState<Message[]>([]);
     const [sideChatUserInput, setSideChatUserInput] = useState(sideSelectedText);
     const [isSideAssistantThinking, setIsSideAssistantThinking] = useState(false);
     const messageRef = useRef<HTMLDivElement>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     useEffect(() => {
         messageRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, [sideChatMessages]);
+    }, [messages]);
 
     const handleSendSideChatMessage = async () => {
         if (!sideChatUserInput) {
@@ -32,8 +33,8 @@ export default function SideChatWindow({ onClose, sideSelectedText, mainMessages
 
 
         const userMessages: Message = { role: "user", content: sideChatUserInput };
-        const newSideChatMessages = [...sideChatMessages, userMessages];
-        setSideChateMessages(newSideChatMessages);
+        const newSideChatMessages = [...messages, userMessages];
+        onUpdateMessages(newSideChatMessages);
         setIsSideAssistantThinking(true);
         setSideChatUserInput("");
         if (textareaRef.current) {
@@ -70,12 +71,12 @@ export default function SideChatWindow({ onClose, sideSelectedText, mainMessages
             })
             const data = await res.json();
             const sideChatReply = data.reply || data.message || "Sorry, I couldn't get a response."
-            setSideChateMessages([...newSideChatMessages, { role: "assistant", content: sideChatReply }]);
+            onUpdateMessages([...newSideChatMessages, { role: "assistant", content: sideChatReply }]);
             return;
         }
         catch (error) {
             console.log("Side chat error: ", error);
-            setSideChateMessages([...newSideChatMessages, { role: "assistant", content: "Connection error. Please try again." }])
+            onUpdateMessages([...newSideChatMessages, { role: "assistant", content: "Connection error. Please try again." }])
         }
         finally {
             setIsSideAssistantThinking(false);
@@ -100,7 +101,7 @@ export default function SideChatWindow({ onClose, sideSelectedText, mainMessages
         <aside className="animate-modal fixed inset-x-3 bottom-4 top-24 z-40 flex flex-col overflow-hidden rounded-3xl border border-orange-500/20 bg-zinc-900/80 md:relative md:inset-auto md:z-auto md:mr-4 md:h-[80vh] md:w-104 md:shrink-0 md:self-center md:rounded-[28px] md:bg-zinc-900/70 lg:w-200 shadow-[0_20px_60px_rgba(0,0,0,0.5)] ring-1 ring-black/20 backdrop-blur-2xl backdrop-saturate-150">
             <div className="flex-1 overflow-y-auto w-full px-2 pt-14 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                 {
-                    sideChatMessages.map((msg, index) => (
+                    messages.map((msg, index) => (
                         <div className={`animate_message py-3 px-4 sm:px-5 my-1 mt-5 rounded-[20px] w-max max-w-[90%] sm:max-w-[80%] text-sm ${msg.role === "user" ? "phoenix-gradient text-white ml-auto" : "bg-white/10 text-zinc-100"}`}
                             key={index}
 
@@ -126,7 +127,7 @@ export default function SideChatWindow({ onClose, sideSelectedText, mainMessages
                 e.preventDefault(),
                     handleSendSideChatMessage();
             }}
-                className={`w-full px-4 py-4 ${sideChatMessages.length === 0 ? "absolute left-0 top-1/2 -translate-y-1/2" : "mt-auto"
+                className={`w-full px-4 py-4 ${messages.length === 0 ? "absolute left-0 top-1/2 -translate-y-1/2" : "mt-auto"
                     }`}
             >
                 <div className={`mx-auto flex max-w-2xl gap-2 rounded-3xl border border-white/10 bg-white/5 p-1.5 backdrop-blur transition focus-within:border-white/20 focus-within:bg-white/10 ${sideChatUserInput.length === 0 ? "items-center" : "items-end"

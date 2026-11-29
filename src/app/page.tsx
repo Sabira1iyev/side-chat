@@ -30,6 +30,7 @@ export default function Home() {
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSidebarClosing, setIsSidebarClosing] = useState(false);
+  const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
 
   const activeChat = chats.find((chat) => chat.id === activeChatId);
   const messages = activeChat?.messages ?? [];
@@ -193,6 +194,28 @@ export default function Home() {
       document.removeEventListener("mousedown", clickOutside)
     }
   }, [menu]);
+
+  const updateThreadMessages =
+    (chatId: string,
+      threadId: string,
+      newMessages: Message[]) => {
+      setChats((prev) =>
+        prev.map((chat) => {
+          if (chat.id !== chatId) return chat;
+          const exists = chat.threads.some((t) => t.id === threadId);
+          const threads = exists
+            ? chat.threads.map((t) => (t.id === threadId ? { ...t, messages: newMessages } : t)) :
+            [...chat.threads, {
+              id: threadId,
+              messages: newMessages,
+              branch: { parentThreadId: chatId, messageIndex: mainMessageIndex, selectedText: sideSelectedText }
+            }];
+          return { ...chat, threads };
+        })
+      );
+    };
+
+
   return (
 
     <div className="flex h-dvh flex-col bg-zinc-900 text-zinc-100">
@@ -249,7 +272,8 @@ export default function Home() {
 
                     SideSetSelectedText(menu.text);
                     setMainMessageIndex(menu.messageIndex);
-                    setSideChatOpen(true)
+                    setActiveThreadId(crypto.randomUUID());
+                    setSideChatOpen(true);
                     setMenu(null);
                   }}
 
@@ -309,11 +333,12 @@ export default function Home() {
         </div>
         {sideChatOpen && (
           <SideChatWindow
-
             onClose={() => setSideChatOpen(false)}
             sideSelectedText={sideSelectedText}
             mainMessages={messages}
             messageIndex={mainMessageIndex}
+            messages={activeChat?.threads.find((t) => t.id === activeThreadId)?.messages ?? []}
+            onUpdateMessages={(newMessages) => updateThreadMessages(activeChatId!, activeThreadId!, newMessages)}
           />
         )
         }

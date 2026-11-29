@@ -46,7 +46,6 @@ export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, 
                     ))}
                 </div>
             </nav>
-
         </aside>
     )
 }
