@@ -22,7 +22,7 @@ export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, 
 
             <nav className="flex flex-col gap-1 flex-1 py-3">
                 <button
-                    className="flex items-center justify-start gap-2 cursor-pointer rounded-lg  px-3 py-2 mx-3 text-zinc-300 hover:text-zinc-100 hover:bg-zinc-800 transition-colors"
+                    className={`flex items-center justify-start gap-2 cursor-pointer rounded-lg px-3 py-2 mx-3 text-zinc-300 hover:text-zinc-100 hover:bg-zinc-800 transition-colors`}
                     onClick={onNewChat}
 
                 >
@@ -34,7 +34,7 @@ export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, 
                         <div className={`group flex items-center justify-between gap-1 px-3 py-2 rounded-lg mb-0.5 hover:bg-zinc-800 ${chat.id === activeChatId ? "bg-zinc-800" : ""} transition-colors cursor-pointer `}
                             key={chat.id}
                         >
-                            <button className="flex items-center gap-1 rounded-lg text-zinc-200 transition-colors cursor-pointer"
+                            <button className="flex items-center gap-1 rounded-lg text-[15px] text-zinc-200 transition-colors cursor-pointer"
                                 onClick={() => onSelectChat(chat.id)}
                             >
                                 {chat.title}

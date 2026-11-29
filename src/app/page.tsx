@@ -48,6 +48,33 @@ export default function Home() {
   const handleSendMessage = async () => {
     if (!userInput || isThinking) return;
 
+    const generateTitle = async (chatId: string, firstMessage: string) => {
+      try {
+        const res = await fetch("api/title", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            message: firstMessage
+          }
+          )
+        })
+        const data = await res.json();
+        if (!res.ok || !data.title) {
+          return;
+        }
+        setChats((prev) =>
+          prev.map((chat) =>
+            chat.id === chatId ? { ...chat, title: data.title } : chat
+          )
+        )
+      }
+      catch (error) {
+        console.log("Title error: ", error);
+      }
+    }
+
     let chatId = activeChatId;
     if (!chatId) {
       chatId = crypto.randomUUID();
@@ -59,7 +86,8 @@ export default function Home() {
         threads: [],
       }
       setChats((prev) => [newChat, ...prev])
-      setActiveChatId(chatId);
+      setActiveChatId(chatId)
+      generateTitle(chatId, userInput);
     }
     const updateMessages = (chatId: string, newMessages: Message[]) => {
       setChats((prev) =>
@@ -68,6 +96,9 @@ export default function Home() {
         )
       )
     }
+
+
+
 
     const userMessage: Message = { role: "user", content: userInput }
     const newMessages = [...messages, userMessage];
