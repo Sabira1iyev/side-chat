@@ -22,6 +22,7 @@ export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, 
     const [openThreadId, setOpenThreadId] = useState<string | null>(null);
     const [isTitleMenuOpen, setIsTitleMenuOpen] = useState(false);
     const titleMenuRef = useRef<HTMLDivElement>(null);
+    const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
 
 
 
@@ -74,7 +75,11 @@ export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, 
                                         {chat.title}
                                     </button>
                                     <button className="shrink-0 text-zinc-400 hover:text-zinc-100 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
-                                        onClick={() => setIsTitleMenuOpen(!isTitleMenuOpen)}
+                                        onClick={(e) => {
+                                            const rect = e.currentTarget.getBoundingClientRect();
+                                            setMenuPos({ top: rect.bottom + 4, left: rect.left });
+                                            setIsTitleMenuOpen(!isTitleMenuOpen);
+                                        }}
                                     >
                                         <EllipsisVertical size={18} />
                                     </button>
@@ -107,6 +112,7 @@ export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, 
                 <Dropdown
                     onClose={() => setIsTitleMenuOpen(false)}
                     useRef={titleMenuRef}
+                    position={menuPos}
                 />
             )}
         </aside>
