@@ -2,7 +2,7 @@
 
 import { Message } from "../types/type"
 import { useState, useEffect, useRef } from "react"
-import { X, Send } from "lucide-react";
+import { X, Send, Square } from "lucide-react";
 import "@/src/app/globals.css"
 import Markdown from "./ReactMarkdown";
 
@@ -26,8 +26,9 @@ export default function SideChatWindow({ onClose, sideSelectedText, mainMessages
         messageRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
 
+
     const handleSendSideChatMessage = async () => {
-        if (!sideChatUserInput) {
+        if (!sideChatUserInput || isSideAssistantThinking) {
             return;
         }
 
@@ -143,12 +144,21 @@ export default function SideChatWindow({ onClose, sideSelectedText, mainMessages
                         placeholder="Ask Phoenix a follow-up..."
                         className="max-h-50 min-h-10 flex-1 resize-none overflow-y-auto bg-transparent px-3 py-2.5 text-base sm:text-sm leading-5 text-zinc-100 outline-none placeholder:text-zinc-500 scrollbar-none"
                     />
+                    {isSideAssistantThinking ?
+                    <button
+                        type="submit"
+                        className="phoenix-gradient rounded-full p-3 text-sm font-medium text-white transition active:scale-95"
+                    >
+                        <Square size={15} className="cursor-pointer " />
+                    </button>
+:
                     <button
                         type="submit"
                         className="phoenix-gradient rounded-full px-4 py-2 text-sm font-medium text-white transition active:scale-95"
                     >
                         <Send size={15} className="cursor-pointer" />
                     </button>
+}
                 </div>
             </form>
 
