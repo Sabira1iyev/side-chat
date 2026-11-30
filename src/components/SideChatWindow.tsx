@@ -90,10 +90,6 @@ export default function SideChatWindow({ onClose, sideSelectedText, mainMessages
         textarea.style.height = `${Math.min(textarea.scrollHeight, 200)}px`;
     }
 
-    useEffect(() => {
-        setSideChatUserInput(sideSelectedText);
-    }, [sideSelectedText])
-
 
 
     return (
