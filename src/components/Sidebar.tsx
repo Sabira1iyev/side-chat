@@ -1,7 +1,8 @@
 "use client"
 
+import { use, useState } from "react";
 import { Chat, Thread } from "../types/type"
-import { SquarePen, X, EllipsisVertical } from "lucide-react"
+import { SquarePen, EllipsisVertical, GitBranch } from "lucide-react"
 
 
 
@@ -16,6 +17,11 @@ interface SideBarProps {
 }
 
 export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, isClosing, onClosed, onSelectThread }: SideBarProps) {
+
+    const [openThreadId, setOpenThreadId] = useState<string | null>(null);
+
+
+
     return (
         <aside
             onAnimationEnd={() => { if (isClosing) onClosed() }}
@@ -31,37 +37,48 @@ export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, 
                     New Chat
                 </button>
                 <div className="flex flex-col gap-0.5 px-3 py-3">
-                    {chats.map((chat) => (
-                        <div>
-                            <div className={`group flex items-center justify-between gap-1 px-3 py-2 rounded-lg mb-0.5 hover:bg-zinc-800 ${chat.id === activeChatId ? "bg-zinc-800" : ""} transition-colors cursor-pointer `}
-                                key={chat.id}
-                            >
-                                <button className="flex items-center gap-1 rounded-lg text-[15px] text-zinc-200 transition-colors cursor-pointer"
-                                    onClick={() => onSelectChat(chat.id)}
-                                >
-                                    {chat.title}
-                                </button>
-                                <button className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer">
-                                    <EllipsisVertical size={20} />
-                                </button>
-                            </div>
-                            {chat.threads.length > 0 && (
-                                <div className="ml-5 mb-1 flex flex-col border-l border-zinc-700 pl-2">
-                                    {chat.threads.map((thread) => (
-                                        <button
-                                            key={thread.id}
-                                            title={thread.branch?.selectedText}
-                                            onClick={() => onSelectThread(chat.id, thread)}
-                                            className="truncate rounded-lg px-2 py-1 text-left text-xs text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 cursor-pointer"
-                                        >
-                                            ↳ {thread.branch?.selectedText}
+                    {chats.map((chat) => {
+                        const isThreadOpen = openThreadId === chat.id;
+                        return (
+                            <div key={chat.id}>
+                                <div className={`group flex items-center gap-2 px-3 py-2 rounded-lg mb-0.5 hover:bg-zinc-800 ${chat.id === activeChatId ? "bg-zinc-800" : ""} transition-colors cursor-pointer`}>
+                                    <button className="shrink-0 text-zinc-400 hover:text-zinc-100 transition-colors cursor-pointer"
 
-                                        </button>
-                                    ))}
+                                        onClick={() => setOpenThreadId(isThreadOpen ? null : chat.id)}                                    >
+                                        <GitBranch size={15} />
+                                    </button>
+                                    <button
+                                        className="min-w-0 flex-1 truncate text-left text-[15px] text-zinc-200 transition-colors cursor-pointer"
+                                        onClick={() => onSelectChat(chat.id)}
+                                    >
+                                        {chat.title}
+                                    </button>
+                                    <button className="shrink-0 text-zinc-400 hover:text-zinc-100 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer">
+                                        <EllipsisVertical size={18} />
+                                    </button>
                                 </div>
-                            )}
-                        </div>
-                    ))}
+                                {isThreadOpen && (
+                                    <>
+                                        {chat.threads.length > 0 && (
+                                            <div className="ml-5 mb-1 flex flex-col border-l border-zinc-700 pl-2">
+                                                {chat.threads.map((thread) => (
+                                                    <button
+                                                        key={thread.id}
+                                                        title={thread.branch?.selectedText}
+                                                        onClick={() => onSelectThread(chat.id, thread)}
+                                                        className="truncate rounded-lg px-2 py-1 text-left text-xs text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 cursor-pointer"
+                                                    >
+                                                        ↳ {thread.branch?.selectedText}
+
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </>
+                                )}
+                            </div>
+                        )
+                    })}
                 </div>
             </nav>
         </aside>
