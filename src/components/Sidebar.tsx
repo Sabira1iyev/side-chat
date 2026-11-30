@@ -1,8 +1,9 @@
 "use client"
 
-import { use, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { Chat, Thread } from "../types/type"
 import { SquarePen, EllipsisVertical, GitBranch } from "lucide-react"
+import Dropdown from "./ui/Dropdown";
 
 
 
@@ -19,8 +20,27 @@ interface SideBarProps {
 export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, isClosing, onClosed, onSelectThread }: SideBarProps) {
 
     const [openThreadId, setOpenThreadId] = useState<string | null>(null);
+    const [isTitleMenuOpen, setIsTitleMenuOpen] = useState(false);
+    const titleMenuRef = useRef<HTMLDivElement>(null);
 
 
+
+
+    useEffect(() => {
+        const titleMenuOutsideClick = (event: MouseEvent) => {
+            if (
+                titleMenuRef.current &&
+                !titleMenuRef.current.contains(event.target as Node)
+            ) {
+                setIsTitleMenuOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", titleMenuOutsideClick);
+        return () => {
+            document.removeEventListener("mousedown", titleMenuOutsideClick)
+        }
+
+    }, [isTitleMenuOpen])
 
     return (
         <aside
@@ -53,7 +73,9 @@ export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, 
                                     >
                                         {chat.title}
                                     </button>
-                                    <button className="shrink-0 text-zinc-400 hover:text-zinc-100 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer">
+                                    <button className="shrink-0 text-zinc-400 hover:text-zinc-100 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
+                                        onClick={() => setIsTitleMenuOpen(!isTitleMenuOpen)}
+                                    >
                                         <EllipsisVertical size={18} />
                                     </button>
                                 </div>
@@ -81,6 +103,12 @@ export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, 
                     })}
                 </div>
             </nav>
+            {isTitleMenuOpen && (
+                <Dropdown
+                    onClose={() => setIsTitleMenuOpen(false)}
+                    useRef={titleMenuRef}
+                />
+            )}
         </aside>
     )
 }

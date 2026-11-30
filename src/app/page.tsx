@@ -215,7 +215,6 @@ export default function Home() {
       );
     };
 
-
   return (
 
     <div className="flex h-dvh flex-col bg-zinc-900 text-zinc-100">
