@@ -339,6 +339,7 @@ export default function Home() {
             messageIndex={mainMessageIndex}
             messages={activeChat?.threads.find((t) => t.id === activeThreadId)?.messages ?? []}
             onUpdateMessages={(newMessages) => updateThreadMessages(activeChatId!, activeThreadId!, newMessages)}
+            key={activeThreadId}
           />
         )
         }
@@ -357,6 +358,7 @@ export default function Home() {
                 setActiveThreadId(thread.id);
                 SideSetSelectedText(thread.branch.selectedText);
                 setMainMessageIndex(thread.branch.messageIndex);
+                setSideChatOpen(true);
               }}
 
             />
