@@ -11,7 +11,7 @@ export default function Dropdown({ onClose, useRef, position }: any) {
 
 
     return createPortal(
-        <div className="animate-modal flex flex-col gap-0.5 fixed bg-zinc-800 border border-zinc-700 rounded-xl shadow-[0_4px_20px_rgba(0,40,80,0.08)] w-50 z-[100] overflow-hidden p-1"
+        <div className="animate-modal flex flex-col gap-0.5 fixed bg-zinc-800 border border-zinc-700 rounded-xl shadow-[0_4px_20px_rgba(0,40,80,0.08)] w-50 z-100 overflow-hidden p-1"
             style={{ top: position?.top, left: position?.left }}
             ref={useRef}
         >
