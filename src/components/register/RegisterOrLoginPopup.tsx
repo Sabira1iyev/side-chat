@@ -4,9 +4,13 @@ import { createPortal } from "react-dom";
 import { FcGoogle } from "react-icons/fc";
 import { FaPhone, FaApple } from "react-icons/fa";
 import { X } from "lucide-react";
+import { useState } from "react";
 
 
-export default function RegisterOrLogin({onClose}: {onClose: () => void}) {
+export default function RegisterOrLogin({ onClose }: { onClose: () => void }) {
+
+
+    const [email, setEmail] = useState("");
 
     return createPortal(
         <div className="animate-backdrop fixed inset-0 z-100 flex items-center justify-center bg-black/50">
@@ -28,10 +32,18 @@ export default function RegisterOrLogin({onClose}: {onClose: () => void}) {
                     <FaApple size={24} />
                     <span>Continue with Apple</span>
                 </button>
-                <h3 className="flex text-center">OR</h3>
-            <button className="absolute top-3 right-3 z-50 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/10 text-zinc-300 backdrop-blur transition hover:bg-white/20 hover:text-white" onClick={onClose}>
-<X size={16}/>
-            </button>
+                <h3 className="flex text-center">- OR -</h3>
+
+                <input type="email"
+                    onChange={(e) => setEmail(e.target.value)}
+                    value={email}
+                    className="flex items-center text-center w-full justify-center gap-2 border border-zinc-500/50 bg-zinc-600 outline-none text-zinc-300 py-2 px-4 rounded-full transition-colors cursor-pointer"
+                    placeholder="Type your Email" />
+
+
+                <button className="absolute top-3 right-3 z-50 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/10 text-zinc-300 backdrop-blur transition hover:bg-white/20 hover:text-white" onClick={onClose}>
+                    <X size={16} />
+                </button>
             </div>
 
         </div>,
