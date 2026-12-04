@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",
+    "@icons-pack/react-simple-icons": "^13.16.0",
     "@supabase/server": "github:supabase/server",
     "@supabase/supabase-js": "^2.120.0",
     "@tailwindcss/typography": "^0.5.20",
@@ -19,6 +20,7 @@
     "pg": "^8.23.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "react-icons": "^5.7.0",
     "react-markdown": "^10.1.0",
     "rehype-katex": "^7.0.1",
     "remark-gfm": "^4.0.1",
