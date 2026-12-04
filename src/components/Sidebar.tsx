@@ -128,7 +128,7 @@ export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, 
             )}
             {
                 isRegisterModalOpen && (
-                    <RegisterOrLogin />
+                    <RegisterOrLogin onClose={() => setIsRegisterModalOpen(false)}/>
                 )
             }
         </aside>
