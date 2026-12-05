@@ -12,6 +12,7 @@
     "@anthropic-ai/sdk": "^1.8.0",
     "@icons-pack/react-simple-icons": "^13.16.0",
     "@supabase/server": "github:supabase/server",
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "@tailwindcss/typography": "^0.5.20",
     "katex": "^0.19.1",
