@@ -2,10 +2,11 @@
 
 import { useRef, useState, useEffect } from "react";
 import { Chat, Thread } from "../types/type"
-import { SquarePen, EllipsisVertical, GitBranch } from "lucide-react"
+import { SquarePen, EllipsisVertical, GitBranch, LogOut } from "lucide-react"
 import Dropdown from "./ui/Dropdown";
 import RegisterOrLogin from "./register/RegisterOrLoginPopup";
 import { User } from "@supabase/supabase-js";
+import Avatar from "./ui/Avatar";
 
 
 interface SideBarProps {
@@ -49,6 +50,8 @@ export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, 
 
     }, [isTitleMenuOpen])
 
+    const name = user?.user_metadata?.full_name ?? user?.email ?? "User";
+    const avatarUrl = user?.user_metadata?.avatar_url ?? user?.user_metadata?.picture;
     return (
         <aside
             onAnimationEnd={() => { if (isClosing) onClosed() }}
@@ -116,23 +119,33 @@ export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, 
                     </div>
                 </nav>
             </div>
-          {authLoading ? null : user ? (
+            {authLoading ? null : user ? (
 
-<div className="flex flex-col gap-2 py-3 justify-center items-center border border-t border-zinc-700/50">
-
-</div>
-)
-:
-(
- <div className="flex flex-col gap-2 py-3 justify-center items-center border border-t border-zinc-700/50">
-                <p>Login to access your chats.</p>
-                <button
-                    className="flex flex-1 py-2 px-8 justify-center items-center border rounded-3xl border-zinc-700 hover:bg-zinc-700/15 cursor-pointer"
-                    onClick={() => setIsRegisterModalOpen(true)}
-                >Login</button>
-            </div>   
-)
-}
+                <div className="flex gap-2 py-3 justify-center items-center mx-2">
+                    <button className="flex w-full py-3 gap-2 justify-center items-center border rounded-full border-zinc-700/50 cursor-pointer hover:bg-zinc-500">
+                        <Avatar src={avatarUrl} name={name} />
+                        <h3 className="text-zinc-300 text-sm">{name}</h3>
+                    </button>
+                    <button
+                      onClick={onSignOut}
+                        title="Logout"
+                        className="p-3 border rounded-full outline-none border-zinc-700/50 text-zinc-400 cursor-pointer transition-colors hover:bg-zinc-500 hover:text-zinc-100"
+                    >
+                        <LogOut size={20} />
+                    </button>
+                </div>
+            )
+                :
+                (
+                    <div className="flex flex-col gap-2 py-3 justify-center items-center border border-t border-zinc-700/50">
+                        <p>Login to access your chats.</p>
+                        <button
+                            className="flex flex-1 py-2 px-8 justify-center items-center border rounded-3xl border-zinc-700 hover:bg-zinc-700/15 cursor-pointer"
+                            onClick={() => setIsRegisterModalOpen(true)}
+                        >Login</button>
+                    </div>
+                )
+            }
             {isTitleMenuOpen && (
                 <Dropdown
                     onClose={() => setIsTitleMenuOpen(false)}
