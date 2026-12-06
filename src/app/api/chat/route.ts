@@ -2,11 +2,23 @@ import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import { Message } from "@/src/types/type";
 const client = new Anthropic();
+import { getUserId } from "@/src/lib/supabase/auth";
 
 const BASE_SYSTEM = `You are patient tutor. Write all math in LaTex using dollar signs: $...$ for inline formulas and $$...$$ for display formulas. Never use \\( \\) or \\[ \\] delimiters.`;
 
 export async function POST(req: Request) {
   try {
+    const userId = await getUserId();
+    if (!userId) {
+      return NextResponse.json(
+        {
+          message: "Unauthorized",
+        },
+        {
+          status: 401,
+        },
+      );
+    }
     const { messages, system } = (await req.json()) as {
       messages: Message[];
       system?: string;

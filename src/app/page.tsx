@@ -65,7 +65,7 @@ export default function Home() {
       }
     }
     document.addEventListener("mousedown", titleMenuMobileOutsideClick);
-    return() => {
+    return () => {
       document.removeEventListener("mousedown", titleMenuMobileOutsideClick)
     }
   }, [isSidebarOpen])
@@ -86,6 +86,10 @@ export default function Home() {
           }
           )
         })
+        if (res.status === 401) {
+          setShowLogin(true);
+          return;
+        }
         const data = await res.json();
         if (!res.ok || !data.title) {
           return;
