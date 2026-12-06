@@ -5,6 +5,7 @@ import { Chat, Thread } from "../types/type"
 import { SquarePen, EllipsisVertical, GitBranch } from "lucide-react"
 import Dropdown from "./ui/Dropdown";
 import RegisterOrLogin from "./register/RegisterOrLoginPopup";
+import { User } from "@supabase/supabase-js";
 
 
 interface SideBarProps {
@@ -15,9 +16,13 @@ interface SideBarProps {
     isClosing: boolean;
     onClosed: () => void;
     onSelectThread: (chatId: string, thread: Thread) => void;
+    user: User | null;
+    onLoginClick: () => void;
+    authLoading: boolean;
+    onSignOut: () => void;
 }
 
-export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, isClosing, onClosed, onSelectThread }: SideBarProps) {
+export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, isClosing, onClosed, onSelectThread, user, onLoginClick, authLoading, onSignOut }: SideBarProps) {
 
     const [openThreadId, setOpenThreadId] = useState<string | null>(null);
     const [isTitleMenuOpen, setIsTitleMenuOpen] = useState(false);
@@ -111,14 +116,23 @@ export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, 
                     </div>
                 </nav>
             </div>
+          {authLoading ? null : user ? (
 
-            <div className="flex flex-col gap-2 py-3 justify-center items-center border border-t border-zinc-700/50">
+<div className="flex flex-col gap-2 py-3 justify-center items-center border border-t border-zinc-700/50">
+
+</div>
+)
+:
+(
+ <div className="flex flex-col gap-2 py-3 justify-center items-center border border-t border-zinc-700/50">
                 <p>Login to access your chats.</p>
                 <button
                     className="flex flex-1 py-2 px-8 justify-center items-center border rounded-3xl border-zinc-700 hover:bg-zinc-700/15 cursor-pointer"
                     onClick={() => setIsRegisterModalOpen(true)}
                 >Login</button>
-            </div>
+            </div>   
+)
+}
             {isTitleMenuOpen && (
                 <Dropdown
                     onClose={() => setIsTitleMenuOpen(false)}
@@ -128,7 +142,7 @@ export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, 
             )}
             {
                 isRegisterModalOpen && (
-                    <RegisterOrLogin onClose={() => setIsRegisterModalOpen(false)}/>
+                    <RegisterOrLogin onClose={() => setIsRegisterModalOpen(false)} />
                 )
             }
         </aside>

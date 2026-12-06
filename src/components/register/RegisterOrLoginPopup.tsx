@@ -5,12 +5,27 @@ import { FcGoogle } from "react-icons/fc";
 import { FaPhone, FaApple } from "react-icons/fa";
 import { X } from "lucide-react";
 import { useState } from "react";
+import { createClient } from "@/src/lib/supabase/client";
 
 
-export default function RegisterOrLogin({ onClose }: { onClose: () => void }) {
+export default function RegisterOrLogin({ onClose }: { onClose?: () => void }) {
 
 
     const [email, setEmail] = useState("");
+
+    const handleLoginGoogle = async () => {
+        const supabase = createClient();
+        const { error } = await supabase.auth.signInWithOAuth({
+            provider: "google",
+            options: {
+                redirectTo: `${window.location.origin}/api/auth/callback`,
+            }
+        });
+        if (error) {
+            console.log("Error logging in with Google:", error.message);
+        }
+
+    }
 
     return createPortal(
         <div className="animate-backdrop fixed inset-0 z-100 flex items-center justify-center bg-black/50">
@@ -20,7 +35,8 @@ export default function RegisterOrLogin({ onClose }: { onClose: () => void }) {
                     <h1 className="text-center text-3xl">Register or Login</h1>
                     <p className="text-center text-zinc-400">You’ll get smarter responses and can upload files, images, and more.</p>
                 </div>
-                <button className="flex items-center w-full justify-center gap-2 border border-zinc-500/50 bg-zinc-600 hover:bg-zinc-500 text-zinc-300 hover:text-white py-2 px-4 rounded-full transition-colors cursor-pointer">
+                <button className="flex items-center w-full justify-center gap-2 border border-zinc-500/50 bg-zinc-600 hover:bg-zinc-500 text-zinc-300 hover:text-white py-2 px-4 rounded-full transition-colors cursor-pointer"
+                    onClick={handleLoginGoogle}>
                     <FcGoogle size={24} />
                     <span>Continue with Google</span>
                 </button>

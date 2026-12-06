@@ -7,6 +7,9 @@ import "./globals.css";
 import SideChatWindow from "../components/SideChatWindow";
 import Markdown from "../components/ReactMarkdown";
 import Sidebar from "../components/Sidebar";
+import { createClient } from "../lib/supabase/client";
+import type { User } from "@supabase/supabase-js";
+import RegisterOrLogin from "../components/register/RegisterOrLoginPopup";
 
 
 
@@ -31,9 +34,13 @@ export default function Home() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSidebarClosing, setIsSidebarClosing] = useState(false);
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
+  const [showLogin, setShowLogin] = useState(false);
 
   const activeChat = chats.find((chat) => chat.id === activeChatId);
   const messages = activeChat?.messages ?? [];
+  const [user, setUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
 
   useEffect(() => {
     messageRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -215,6 +222,27 @@ export default function Home() {
       );
     };
 
+  useEffect(() => {
+    const supabase = createClient();
+
+    supabase.auth.getUser().then(({ data }) => {
+      setUser(data.user);
+      setAuthLoading(false);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+    return () => {
+      subscription.unsubscribe();
+    }
+  }, []);
+
+  const handleSignOut = async () => {
+    await createClient().auth.signOut();
+    setUser(null);
+  }
+
   return (
 
     <div className="flex h-dvh flex-col bg-zinc-900 text-zinc-100">
@@ -359,11 +387,16 @@ export default function Home() {
                 setMainMessageIndex(thread.branch.messageIndex);
                 setSideChatOpen(true);
               }}
+              user={user}
+              authLoading={authLoading}
+              onLoginClick={() => setShowLogin(true)}
+              onSignOut={handleSignOut}
 
             />
           )
         }
       </div>
+      {showLogin && !user && <RegisterOrLogin onClose={() => setShowLogin(false)} />}
     </div>
   );
 }
