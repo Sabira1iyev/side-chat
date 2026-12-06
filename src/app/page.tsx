@@ -374,6 +374,7 @@ export default function Home() {
           isSidebarOpen && (
             <Sidebar
               isClosing={isSidebarClosing}
+              onRequestClose={() => setIsSidebarClosing(true)}
               onClosed={() => { setIsSidebarOpen(false); setIsSidebarClosing(false); }}
               chats={chats}
               activeChatId={activeChatId}
