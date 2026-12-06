@@ -28,6 +28,7 @@ export default function Home() {
   const [mainMessageIndex, setMainMessageIndex] = useState(0);
   const [isThinking, setIsThinking] = useState(false);
   const messageRef = useRef<HTMLDivElement>(null);
+  const mobileRef = useRef<HTMLDivElement>(null);
   const [isLoaded, setIsLoaded] = useState(false);
   const [chats, setChats] = useState<Chat[]>([]);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
@@ -52,6 +53,23 @@ export default function Home() {
     textarea.style.height = "auto";
     textarea.style.height = `${Math.min(textarea.scrollHeight, 200)}px`;
   }
+
+  useEffect(() => {
+    const titleMenuMobileOutsideClick = (event: MouseEvent) => {
+      if (window.innerWidth >= 768) return;
+
+      if (
+        mobileRef.current && !mobileRef.current.contains(event.target as Node)
+      ) {
+        setIsSidebarOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", titleMenuMobileOutsideClick);
+    return() => {
+      document.removeEventListener("mousedown", titleMenuMobileOutsideClick)
+    }
+  }, [isSidebarOpen])
+
 
   const handleSendMessage = async () => {
     if (!userInput || isThinking) return;
@@ -373,6 +391,7 @@ export default function Home() {
         {
           isSidebarOpen && (
             <Sidebar
+              mobileRef={mobileRef}
               isClosing={isSidebarClosing}
               onRequestClose={() => setIsSidebarClosing(true)}
               onClosed={() => { setIsSidebarOpen(false); setIsSidebarClosing(false); }}

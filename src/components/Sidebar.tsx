@@ -22,9 +22,10 @@ interface SideBarProps {
     onLoginClick: () => void;
     authLoading: boolean;
     onSignOut: () => void;
+    mobileRef: React.RefObject<HTMLDivElement | null>;
 }
 
-export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, isClosing, onClosed, onRequestClose, onSelectThread, user, onLoginClick, authLoading, onSignOut }: SideBarProps) {
+export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, isClosing, onClosed, onRequestClose, onSelectThread, user, onLoginClick, authLoading, onSignOut, mobileRef }: SideBarProps) {
 
     const [openThreadId, setOpenThreadId] = useState<string | null>(null);
     const [isTitleMenuOpen, setIsTitleMenuOpen] = useState(false);
@@ -51,13 +52,18 @@ export default function Sidebar({ chats, activeChatId, onSelectChat, onNewChat, 
 
     }, [isTitleMenuOpen])
 
+
+
     const name = user?.user_metadata?.full_name ?? user?.email ?? "User";
     const avatarUrl = user?.user_metadata?.avatar_url ?? user?.user_metadata?.picture;
     return (
         <aside
+          ref={mobileRef}
             onAnimationEnd={() => { if (isClosing) onClosed() }}
             className={`${isClosing ? "animate-sidebar-out" : "animate-sidebar"} fixed inset-y-2 left-2 z-50 flex w-[85vw] max-w-xs flex-col justify-between overflow-hidden rounded-3xl border border-orange-500/20 bg-zinc-900/90 shadow-[0_20px_60px_rgba(0,0,0,0.5)] ring-1 ring-black/20 backdrop-blur-2xl backdrop-saturate-150 md:static md:order-first md:m-2 md:w-72 md:shrink-0 md:bg-zinc-900/70 lg:w-80`}>
-            <div className="flex min-h-0 flex-1 flex-col pt-12 md:pt-0">
+            <div className="flex min-h-0 flex-1 flex-col pt-12 md:pt-0"
+            
+            >
 
                 <nav className="flex min-h-0 flex-1 flex-col gap-2 px-3 py-3">
                     <button
