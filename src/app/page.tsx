@@ -121,8 +121,7 @@ export default function Home() {
 
         const createChatData = await createChatRes.json();
 
-
-        if (!createChatRes.ok || !createChatData.chat?.id) {
+        if (!createChatRes.ok) {
           if (createChatRes.status === 401) {
             setShowLogin(true);
           }
@@ -130,7 +129,14 @@ export default function Home() {
           return;
         }
 
-        chatId = createChatData.chat.id;
+        const createChatId = createChatData.chat?.id;
+
+        if (typeof createChatId !== "string") {
+          console.error("Chat response did not include valid ID");
+          return;
+        }
+
+        chatId = createChatId;
 
         const newChat: Chat = {
           id: chatId,
