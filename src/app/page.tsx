@@ -74,7 +74,7 @@ export default function Home() {
   const handleSendMessage = async () => {
     if (!userInput || isThinking) return;
 
-    const generateTitle = async (chatId: string, firstMessage: string) => {
+    const generateTitle = async (chatId: string | null, firstMessage: string) => {
       try {
         const res = await fetch("api/title", {
           method: "POST",
@@ -82,7 +82,8 @@ export default function Home() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            message: firstMessage
+            message: firstMessage,
+            chatId
           }
           )
         })
@@ -106,19 +107,52 @@ export default function Home() {
     }
 
     let chatId = activeChatId;
+
     if (!chatId) {
-      chatId = crypto.randomUUID();
-      const newChat: Chat = {
-        id: chatId,
-        title: userInput.slice(0, 20),
-        createdAt: Date.now(),
-        messages: [],
-        threads: [],
+      try {
+        const createChatRes = await fetch("/api/chats", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", },
+          body: JSON.stringify(
+            {
+              title: userInput.slice(0, 20),
+            }),
+        });
+
+        const createChatData = await createChatRes.json();
+
+
+        if (!createChatRes.ok || !createChatData.chat?.id) {
+          if (createChatRes.status === 401) {
+            setShowLogin(true);
+          }
+          console.error("Chat creation failed:", createChatData.message);
+          return;
+        }
+
+        chatId = createChatData.chat.id;
+
+        const newChat: Chat = {
+          id: chatId,
+          title: createChatData.chat.title,
+          createdAt: Date.now(),
+          messages: [],
+          threads: [],
+        }
+
+
+        setChats((prev) => [newChat, ...prev]);
+        setActiveChatId(chatId);
+        generateTitle(chatId, userInput)
+
+      } catch (error) {
+        console.log("Chat creation failed: ", error);
+        return;
       }
-      setChats((prev) => [newChat, ...prev])
-      setActiveChatId(chatId)
-      generateTitle(chatId, userInput);
     }
+
+    if (!chatId) return;
+
     const updateMessages = (chatId: string, newMessages: Message[]) => {
       setChats((prev) =>
         prev.map((chat) =>
@@ -127,11 +161,33 @@ export default function Home() {
       )
     }
 
-
-
-
     const userMessage: Message = { role: "user", content: userInput }
     const newMessages = [...messages, userMessage];
+
+
+    try {
+      const saveUserRes = await fetch(`/api/chats/${chatId}/messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(userMessage)
+      })
+
+      const saveUserData = await saveUserRes.json();
+
+      if (!saveUserRes.ok) {
+        if (saveUserRes.status === 401) setShowLogin(true);
+        console.error("User message save failed:", saveUserData.message);
+        return;
+      }
+    }
+    catch (error) {
+      console.error("User message save failed:", error);
+      return;
+    }
+
+
+
+
     updateMessages(chatId, newMessages);
     setUserInput("");
     const textarea = document.querySelector<HTMLTextAreaElement>("#message-input");
@@ -159,6 +215,25 @@ export default function Home() {
       }
 
       const assistantMessage: Message = { role: "assistant", content: data.reply || "Sorry, I couldnt get a response." }
+
+      try {
+        const saveAssistantMessage = await fetch(`/api/chats/${chatId}/messages`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(assistantMessage),
+        })
+
+        const saveAssistantMessageData = await saveAssistantMessage.json();
+
+        if (!saveAssistantMessage.ok) {
+          if (saveAssistantMessage.status === 401) setShowLogin(true);
+          console.error("Assistant message save failed:", saveAssistantMessageData.message);
+        }
+      }
+      catch (error) {
+        console.error("Assistant message save failed:", error);
+      }
+
       updateMessages(chatId, [...newMessages, assistantMessage]);
     }
     catch (error) {
@@ -173,31 +248,37 @@ export default function Home() {
   }
 
   useEffect(() => {
-    const savedMessages = localStorage.getItem("phoenix-chats")
-
-    if (savedMessages) {
+    const loadChats = async () => {
       try {
-        const parsed = JSON.parse(savedMessages) as Chat[];
-        setChats(parsed);
-        setActiveChatId(parsed[0]?.id ?? null);
+        const res = await fetch("/api/chats");
+        const data = await res.json();
+
+        if (!res.ok) {
+          console.error("Could not load chats:", data.message);
+          return;
+        }
+
+        const loadedChats: Chat[] = data.chats.map(
+          (chat: { id: string; title: string; created_at: string }) => ({
+            id: chat.id,
+            title: chat.title,
+            createdAt: new Date(chat.created_at).getTime(),
+            messages: [],
+            threads: [],
+          })
+        )
+        setChats(loadedChats);
+        setActiveChatId(loadedChats[0]?.id ?? null);
       }
       catch (error) {
-        console.log("Local storage error:", error);
+        console.error("Could not load chats:", error)
+      }
+      finally {
+        setIsLoaded(true);
       }
     }
-    setIsLoaded(true)
+    loadChats();
   }, []);
-
-  useEffect(() => {
-
-    if (!isLoaded) return;
-    try {
-      localStorage.setItem("phoenix-chats", JSON.stringify(chats));
-    }
-    catch (error) {
-      console.log("Error while sending message, please try again later.")
-    }
-  }, [chats, isLoaded])
 
   const handleContextMenu = (e: React.MouseEvent, index: number) => {
     const text = window.getSelection()?.toString().trim();
@@ -264,6 +345,47 @@ export default function Home() {
     await createClient().auth.signOut();
     setUser(null);
   }
+
+
+  useEffect(() => {
+    if (!activeChatId) return;
+
+    let cancelled = false;
+
+    const loadedMessage = async () => {
+      try {
+        const res = await fetch(`/api/chats/${activeChatId}/messages`);
+        const data = await res.json();
+
+        if (!res.ok) {
+          if (res.status === 401) setShowLogin(true);
+          console.error("Could not load messages:", data.message);
+          return;
+        }
+
+        if (cancelled) return;
+
+        const loadedMessages: Message[] = data.messages.map(
+          (message: Message) => ({
+            role: message.role,
+            content: message.content,
+          }),
+        );
+        setChats((prev) =>
+          prev.map((chat) =>
+            chat.id === activeChatId && chat.messages.length === 0 ?
+              { ...chat, messages: loadedMessages } : chat,));
+      }
+      catch (error) {
+        console.error("Could not load messages: ", error);
+      }
+    };
+    loadedMessage();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeChatId])
 
   return (
 

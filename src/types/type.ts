@@ -16,7 +16,7 @@ export interface Thread {
 }
 
 export interface Chat {
-  id: string;
+  id: string | null;
   title: string;
   createdAt: number;
   messages: Message[];
