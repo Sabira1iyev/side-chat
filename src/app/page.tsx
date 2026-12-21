@@ -444,7 +444,7 @@ export default function Home() {
               >
                 <button
                   type="button"
-                  className="rounded-md border border-orange-500/40 bg-zinc-800 px-3 py-2 text-sm text-orange-100 shadow-lg hover:bg-orange-500/20"
+                  className="rounded-md border border-orange-500/40 bg-zinc-800 px-3 py-2 text-sm text-orange-100 shadow-lg hover:bg-orange-500/20 cursor-pointer"
                   onClick={async () => {
                     if (!activeChatId) return;
                     try {
