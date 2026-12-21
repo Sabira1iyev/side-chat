@@ -36,7 +36,7 @@ export async function POST(
 
     if (threadError) {
       return NextResponse.json(
-        { mesage: threadError.message },
+        { message: threadError.message },
         { status: 500 },
       );
     }
@@ -49,7 +49,7 @@ export async function POST(
     }
 
     const { data: message, error: insertError } = await supabaseAdmin
-      .from("threads")
+      .from("messages")
       .insert({
         thread_id: threadId,
         role,
@@ -66,7 +66,7 @@ export async function POST(
     }
 
     return NextResponse.json({ message }, { status: 201 });
-    
+
   } catch (error) {
     return NextResponse.json(
       {
