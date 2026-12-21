@@ -84,7 +84,7 @@ export async function GET(
 ) {
   try {
     const { chatId, threadId } = await params;
-    const userId = getUserId();
+    const userId = await getUserId();
 
     if (!userId) {
       return NextResponse.json({ message: "Unauthorized." }, { status: 401 });
@@ -116,7 +116,7 @@ export async function GET(
       .from("messages")
       .select("id, role, content, created_at")
       .eq("thread_id", threadId)
-      .eq("created_at", { ascending: true });
+      .order("created_at", { ascending: true });
 
     if (messagesError) {
       return NextResponse.json(
