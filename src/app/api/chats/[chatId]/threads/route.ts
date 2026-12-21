@@ -49,8 +49,8 @@ export async function POST(
       .maybeSingle();
 
     if (chatError) {
-      NextResponse.json({ message: chatError.message }, { status: 500 });
-      return;
+      return NextResponse.json({ message: chatError.message }, { status: 500 });
+      
     }
 
     if (!chat) {
@@ -99,3 +99,88 @@ export async function POST(
   }
 }
 
+export async function GET(
+  _req: Request,
+  { params }: { params: Promise<{ chatId: string }> },
+) {
+  try {
+    const userId = await getUserId();
+    const { chatId } = await params;
+
+    if (!userId) {
+      return NextResponse.json(
+        {
+          message: "Unauthorized.",
+        },
+        {
+          status: 401,
+        },
+      );
+    }
+
+    const { data: chats, error: chatsError } = await supabaseAdmin
+      .from("chats")
+      .select("id")
+      .eq("id", chatId)
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (chatsError) {
+      return NextResponse.json(
+        {
+          message: chatsError.message,
+        },
+        {
+          status: 500,
+        },
+      );
+    }
+
+    if (!chats) {
+      return NextResponse.json(
+        {
+          message: "Chat not found",
+        },
+        {
+          status: 404,
+        },
+      );
+    }
+
+    const { data: threads, error: threadsError } = await supabaseAdmin
+      .from("threads")
+      .select("id, chat_id, message_index, selected_text, created_at")
+      .eq("chat_id", chatId)
+      .order("created_at", { ascending: true });
+
+    if (threadsError) {
+      return NextResponse.json(
+        {
+          message: threadsError.message,
+        },
+        {
+          status: 500,
+        },
+      );
+    }
+
+    return NextResponse.json(
+      {
+        threads,
+      },
+      {
+        status: 200,
+      },
+    );
+  } catch (error) {
+    console.error("Threads could not load:", error);
+    return NextResponse.json(
+      {
+        message: "Internal server error",
+      },
+      {
+        status: 500,
+      },
+    );
+  }
+}

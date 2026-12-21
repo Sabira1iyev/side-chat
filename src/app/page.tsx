@@ -1,7 +1,7 @@
 ﻿"use client"
 
 import { Message, Thread, Chat } from "../types/type";
-import { useEffect, useRef, useState } from "react";
+import { act, useEffect, useRef, useState } from "react";
 import { Flame, Send, Square, PanelLeft } from "lucide-react";
 import "./globals.css";
 import SideChatWindow from "../components/SideChatWindow";
@@ -445,13 +445,32 @@ export default function Home() {
                 <button
                   type="button"
                   className="rounded-md border border-orange-500/40 bg-zinc-800 px-3 py-2 text-sm text-orange-100 shadow-lg hover:bg-orange-500/20"
-                  onClick={() => {
-
-                    SideSetSelectedText(menu.text);
-                    setMainMessageIndex(menu.messageIndex);
-                    setActiveThreadId(crypto.randomUUID());
-                    setSideChatOpen(true);
-                    setMenu(null);
+                  onClick={async () => {
+                    if (!activeChatId) return;
+                    try {
+                      const res = await fetch(`/api/chats/${activeChatId}/threads`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(
+                          {
+                            messageIndex: menu.messageIndex,
+                            selected_text: menu.text,
+                          }),
+                      });
+                      const data = await res.json();
+                      if (!res.ok) {
+                        console.error("Thread creation failed:", data.message);
+                        return;
+                      }
+                      SideSetSelectedText(menu.text);
+                      setMainMessageIndex(menu.messageIndex);
+                      setActiveThreadId(data.thread.id);
+                      setSideChatOpen(true);
+                      setMenu(null);
+                    }
+                    catch (error) {
+                      console.error("Threads creation failed:", error);
+                    }
                   }}
 
                 >
