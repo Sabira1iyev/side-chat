@@ -1,28 +1,9 @@
 import { NextResponse } from "next/server";
 import { getUserId } from "@/src/lib/supabase/auth";
 import { supabaseAdmin } from "@/src/lib/db";
+import { checkThreadAccess } from "@/src/lib/access";
 
-async function checkThreadAccess(
-  chatId: string,
-  threadId: string,
-  userId: string,
-) {
-  const { data: thread, error } = await supabaseAdmin
-    .from("threads")
-    .select("id, chats!inner(user_id)")
-    .eq("id", threadId)
-    .eq("chat_id", chatId)
-    .eq("chats.user_id", userId)
-    .maybeSingle();
 
-  if (error) {
-    return NextResponse.json({ message: error.message }, { status: 500 });
-  }
-  if (!thread) {
-    return NextResponse.json({ message: "Thread not found" }, { status: 404 });
-  }
-  return null;
-}
 
 export async function POST(
   req: Request,
