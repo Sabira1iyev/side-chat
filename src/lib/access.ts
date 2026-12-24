@@ -23,3 +23,21 @@ export async function checkThreadAccess(
   }
   return null;
 }
+
+export async function checkChatAccess(chatId: string, userId: string) {
+  const { data: chat, error } = await supabaseAdmin
+    .from("chats")
+    .select("id")
+    .eq("id", chatId)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (error) {
+    NextResponse.json({ message: error.message }, { status: 500 });
+  }
+
+  if (!chat) {
+    return NextResponse.json({ message: "Chat not found." }, { status: 404 });
+  }
+  return null;
+}

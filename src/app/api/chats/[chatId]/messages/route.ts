@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getUserId } from "@/src/lib/supabase/auth";
 import { supabaseAdmin } from "@/src/lib/db";
+import { checkChatAccess } from "@/src/lib/access";
 
 export async function POST(
   req: Request,
@@ -42,34 +43,8 @@ export async function POST(
       );
     }
 
-    const { data: chat, error } = await supabaseAdmin
-      .from("chats")
-      .select("id")
-      .eq("id", chatId)
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    if (error) {
-      return NextResponse.json(
-        {
-          message: error.message,
-        },
-        {
-          status: 500,
-        },
-      );
-    }
-
-    if (!chat) {
-      return NextResponse.json(
-        {
-          message: "No chat found.",
-        },
-        {
-          status: 404,
-        },
-      );
-    }
+    const accessError =await checkChatAccess(chatId, userId);
+    if (accessError) return accessError;
 
     const { data: message, error: insertError } = await supabaseAdmin
       .from("messages")
@@ -129,40 +104,14 @@ export async function GET(
       );
     }
 
-    const { data: chat, error: chatError } = await supabaseAdmin
-      .from("chats")
-      .select("id")
-      .eq("id", chatId)
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    if (chatError) {
-      return NextResponse.json(
-        {
-          message: chatError.message,
-        },
-        {
-          status: 500,
-        },
-      );
-    }
-
-    if (!chat) {
-      return NextResponse.json(
-        {
-          message: "Chat is not found.",
-        },
-        {
-          status: 404,
-        },
-      );
-    }
+    const accessError = await checkChatAccess(chatId, userId);
+    if (accessError) return accessError;
 
     const { data: messages, error: messageError } = await supabaseAdmin
       .from("messages")
       .select("role, content, created_at")
       .eq("chat_id", chatId)
-      .order("created_at", { ascending: true })
+      .order("created_at", { ascending: true });
 
     if (messageError) {
       return NextResponse.json(
