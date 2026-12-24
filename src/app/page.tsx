@@ -337,7 +337,7 @@ export default function Home() {
       const data = await res.json();
 
       if (!res.ok) {
-        console.error("Could not load thread messages:", data.messages);
+        console.error("Could not load thread messages:", data.message);
         return;
       }
       const loadedMessages: Message[] = data.messages.map(
