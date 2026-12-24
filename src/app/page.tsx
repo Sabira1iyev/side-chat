@@ -331,6 +331,31 @@ export default function Home() {
       );
     };
 
+  const loadThreadMessages = async (chatId: string, threadId: string) => {
+    try {
+      const res = await fetch(`/api/chats/${chatId}/threads/${threadId}/messages`);
+      const data = await res.json();
+
+      if (!res.ok) {
+        console.error("Could not load thread messages:", data.messages);
+        return;
+      }
+      const loadedMessages: Message[] = data.messages.map(
+        (message: Message) => ({
+          role: message.role,
+          content: message.content,
+        })
+      );
+      updateThreadMessages(chatId, threadId, loadedMessages);
+    }
+    catch (error) {
+      console.error("Could not load thread messages:", error);
+    }
+  }
+
+
+
+
   useEffect(() => {
     const supabase = createClient();
 
@@ -598,8 +623,11 @@ export default function Home() {
               activeChatId={activeChatId}
               onSelectChat={(id) => { setActiveChatId(id); setSideChatOpen(false) }}
               onNewChat={() => { setActiveChatId(null); setSideChatOpen(false) }}
-              onSelectThread={(chatId, thread) => {
+              onSelectThread={async (chatId, thread) => {
                 if (!thread.branch) return;
+                if (thread.messages.length === 0) {
+                  await loadThreadMessages(chatId, thread.id)
+                }
                 setActiveChatId(chatId);
                 setActiveThreadId(thread.id);
                 SideSetSelectedText(thread.branch.selectedText);
