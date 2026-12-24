@@ -393,6 +393,52 @@ export default function Home() {
     };
   }, [activeChatId])
 
+  useEffect(() => {
+
+    if (!activeChatId) return;
+
+    let cancelled = false;
+
+    const loadThreads = async () => {
+      try {
+        const res = await fetch(`/api/chats/${activeChatId}/threads`);
+        const data = await res.json();
+
+        if (!res.ok) {
+          console.error("Could not load threads:", data.message);
+          return;
+        }
+        if (cancelled) return;
+
+        const loadedThreads: Thread[] = data.threads.map(
+          (thread: { id: string; message_index: number; selected_text: string }) => ({
+            id: thread.id,
+            messages: [],
+            branch: {
+              parentThreadId: activeChatId,
+              messageIndex: thread.message_index,
+              selectedText: thread.selected_text,
+            }
+          })
+        );
+        setChats((prev) =>
+          prev.map((chat) =>
+            chat.id === activeChatId && chat.threads.length === 0
+              ? { ...chat, threads: loadedThreads }
+              : chat))
+
+      }
+      catch (error) {
+        console.error("Could not load threads:", error)
+      }
+    }
+    loadThreads();
+
+    return () => {
+      cancelled = true;
+    }
+  }, [activeChatId])
+
   return (
 
     <div className="flex h-dvh flex-col bg-zinc-900 text-zinc-100">
@@ -468,7 +514,7 @@ export default function Home() {
                       setSideChatOpen(true);
                       setMenu(null);
                     }
-                    catch (error) { 
+                    catch (error) {
                       console.error("Threads creation failed:", error);
                     }
                   }}
