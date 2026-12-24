@@ -1,6 +1,7 @@
 import { getUserId } from "@/src/lib/supabase/auth";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/src/lib/db";
+import { checkChatAccess } from "@/src/lib/access";
 
 export async function POST(
   req: Request,
@@ -41,28 +42,8 @@ export async function POST(
       );
     }
 
-    const { data: chat, error: chatError } = await supabaseAdmin
-      .from("chats")
-      .select("id")
-      .eq("id", chatId)
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    if (chatError) {
-      return NextResponse.json({ message: chatError.message }, { status: 500 });
-      
-    }
-
-    if (!chat) {
-      return NextResponse.json(
-        {
-          message: "Chat not found.",
-        },
-        {
-          status: 404,
-        },
-      );
-    }
+    const accessError = await checkChatAccess(chatId, userId);
+    if (accessError) return accessError;
 
     const { data: thread, error: insertError } = await supabaseAdmin
       .from("threads")
@@ -118,34 +99,8 @@ export async function GET(
       );
     }
 
-    const { data: chats, error: chatsError } = await supabaseAdmin
-      .from("chats")
-      .select("id")
-      .eq("id", chatId)
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    if (chatsError) {
-      return NextResponse.json(
-        {
-          message: chatsError.message,
-        },
-        {
-          status: 500,
-        },
-      );
-    }
-
-    if (!chats) {
-      return NextResponse.json(
-        {
-          message: "Chat not found",
-        },
-        {
-          status: 404,
-        },
-      );
-    }
+    const accessError = await checkChatAccess(chatId, userId);
+    if (accessError) return accessError;
 
     const { data: threads, error: threadsError } = await supabaseAdmin
       .from("threads")
