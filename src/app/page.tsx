@@ -468,7 +468,7 @@ export default function Home() {
                       setSideChatOpen(true);
                       setMenu(null);
                     }
-                    catch (error) {
+                    catch (error) { 
                       console.error("Threads creation failed:", error);
                     }
                   }}
@@ -529,6 +529,8 @@ export default function Home() {
         </div>
         {sideChatOpen && (
           <SideChatWindow
+            chatId={activeChatId!}
+            threadId={activeThreadId!}
             onClose={() => setSideChatOpen(false)}
             sideSelectedText={sideSelectedText}
             mainMessages={messages}

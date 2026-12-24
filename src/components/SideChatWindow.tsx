@@ -8,6 +8,8 @@ import Markdown from "./ReactMarkdown";
 
 interface SideChatWindowProp {
     onClose: () => void;
+    threadId: string,
+    chatId: string,
     sideSelectedText: string;
     mainMessages: Message[];
     messageIndex: number;
@@ -16,7 +18,7 @@ interface SideChatWindowProp {
 }
 
 
-export default function SideChatWindow({ onClose, sideSelectedText, mainMessages, messageIndex, messages, onUpdateMessages }: SideChatWindowProp) {
+export default function SideChatWindow({ onClose, sideSelectedText, mainMessages, messageIndex, messages, onUpdateMessages, chatId, threadId }: SideChatWindowProp) {
 
     const [sideChatUserInput, setSideChatUserInput] = useState(messages.length === 0 ? sideSelectedText : "");
     const [isSideAssistantThinking, setIsSideAssistantThinking] = useState(false);
@@ -25,6 +27,25 @@ export default function SideChatWindow({ onClose, sideSelectedText, mainMessages
     useEffect(() => {
         messageRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
+
+
+    const saveThreadMessage = async (message: Message) => {
+        try {
+            const res = await fetch(`/api/chats/${chatId}/threads/${threadId}/messages`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(message),
+            });
+            if (!res.ok) {
+                const data = await res.json();
+                console.error("Thread message save failed:", data.message);
+            }
+        }
+        catch (err) {
+            console.error("Thread message save failed:", err);
+        }
+    }
+
 
 
     const handleSendSideChatMessage = async () => {
@@ -36,6 +57,7 @@ export default function SideChatWindow({ onClose, sideSelectedText, mainMessages
         const userMessages: Message = { role: "user", content: sideChatUserInput };
         const newSideChatMessages = [...messages, userMessages];
         onUpdateMessages(newSideChatMessages);
+        await saveThreadMessage(userMessages);
         setIsSideAssistantThinking(true);
         setSideChatUserInput("");
         if (textareaRef.current) {
@@ -72,7 +94,12 @@ export default function SideChatWindow({ onClose, sideSelectedText, mainMessages
             })
             const data = await res.json();
             const sideChatReply = data.reply || data.message || "Sorry, I couldn't get a response."
-            onUpdateMessages([...newSideChatMessages, { role: "assistant", content: sideChatReply }]);
+            const assistantMesage: Message = { role: "assistant", content: sideChatReply };
+            onUpdateMessages([...newSideChatMessages, assistantMesage]);
+
+            if (res.ok) {
+                await saveThreadMessage(assistantMesage);
+            }
             return;
         }
         catch (error) {
@@ -145,20 +172,20 @@ export default function SideChatWindow({ onClose, sideSelectedText, mainMessages
                         className="max-h-50 min-h-10 flex-1 resize-none overflow-y-auto bg-transparent px-3 py-2.5 text-base sm:text-sm leading-5 text-zinc-100 outline-none placeholder:text-zinc-500 scrollbar-none"
                     />
                     {isSideAssistantThinking ?
-                    <button
-                        type="submit"
-                        className="phoenix-gradient rounded-full p-3 text-sm font-medium text-white transition active:scale-95"
-                    >
-                        <Square size={15} className="cursor-pointer " />
-                    </button>
-:
-                    <button
-                        type="submit"
-                        className="phoenix-gradient rounded-full px-4 py-2 text-sm font-medium text-white transition active:scale-95"
-                    >
-                        <Send size={15} className="cursor-pointer" />
-                    </button>
-}
+                        <button
+                            type="submit"
+                            className="phoenix-gradient rounded-full p-3 text-sm font-medium text-white transition active:scale-95"
+                        >
+                            <Square size={15} className="cursor-pointer " />
+                        </button>
+                        :
+                        <button
+                            type="submit"
+                            className="phoenix-gradient rounded-full px-4 py-2 text-sm font-medium text-white transition active:scale-95"
+                        >
+                            <Send size={15} className="cursor-pointer" />
+                        </button>
+                    }
                 </div>
             </form>
             <button
